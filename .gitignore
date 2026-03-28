@@ -1,0 +1,17 @@
+# Ignorar el entorno virtual (ESTO ES LO MÁS PESADO)
+venv/
+
+# Ignorar datasets y carpetas de entrenamiento
+entrenamiento_final/dataset_maestro_seg/
+entrenamiento_final/dataset_maestro_DETECCION/
+entrenamiento_final/cars-3/
+entrenamiento_final/final2-4/
+entrenamiento_final/lane-6/
+entrenamiento_final/Stop-Sign-2/
+
+# Ignorar resultados de YOLO
+
+# Otros
+.vscode/
+__pycache__/
+*.log
