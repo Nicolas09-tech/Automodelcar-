@@ -1,17 +1,37 @@
+# Ignorar archivos temporales y directorios predeterminados
+.vscode/
+__pycache__/
+*.log
+
 # Ignorar el entorno virtual (ESTO ES LO MÁS PESADO)
 venv/
 
-# Ignorar datasets y carpetas de entrenamiento
+# Ignorar datasets, carpetas de entrenamiento pesados y basuras
 entrenamiento_final/dataset_maestro_seg/
 entrenamiento_final/dataset_maestro_DETECCION/
 entrenamiento_final/cars-3/
 entrenamiento_final/final2-4/
 entrenamiento_final/lane-6/
 entrenamiento_final/Stop-Sign-2/
+entrenamiento_final/descargar_stop.zip
 
-# Ignorar resultados de YOLO
+# Ignorar entorno y Datasets pesados en MODELO IA
+MODELO IA/.venv/
+MODELO IA/3_merged_objects/
+MODELO IA/cars.v3i.yolov8/
+MODELO IA/final2.v4i.yolov8/
+MODELO IA/lane.v6i.yolov8/
 
-# Otros
-.vscode/
-__pycache__/
-*.log
+# ==========================================
+# CONFIGURACIÓN DE PESOS YOLO (WEIGHTS)
+# ==========================================
+# 1. Ignoramos TODOS los archivos .pt sueltos y en cualquier nivel
+*.pt
+
+# 2. Exigimos expresamente a Git que SÍ incluya los pesos importantes
+!**/weights/epoch50.pt
+!**/weights/epoch80.pt
+!**/weights/epoch90.pt
+!**/weights/epoch100.pt
+!**/weights/best.pt
+!**/weights/last.pt

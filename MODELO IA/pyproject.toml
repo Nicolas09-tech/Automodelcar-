@@ -1,0 +1,30 @@
+[project]
+name = "automodelcar-tmr-percepcion"
+version = "0.1.0"
+description = "Modelos de visión avanzada para Raspberry Pi 5 + Hailo8L"
+requires-python = "==3.12.*"
+dependencies = [
+    "ultralytics>=8.1.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "onnx>=1.15.0",
+    "onnxruntime>=1.17.0",
+    "pyyaml>=5.3.1",
+    "matplotlib>=3.8.0",
+    "pandas>=2.1.0"
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cu124"
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+torchvision = { index = "pytorch" }

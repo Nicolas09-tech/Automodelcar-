@@ -1,6 +1,6 @@
 task: segment
 mode: train
-model: yolov8n-seg.pt
+model: runs/segment/runs/segment/train_optimizado/weights/last.pt
 data: dataset_maestro_seg/data.yaml
 epochs: 100
 time: null
@@ -24,7 +24,7 @@ single_cls: false
 rect: false
 cos_lr: false
 close_mosaic: 10
-resume: false
+resume: runs/segment/runs/segment/train_optimizado/weights/last.pt
 amp: true
 fraction: 1.0
 profile: false
