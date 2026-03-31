@@ -31,8 +31,8 @@ echo "----------------------------------------"
 sudo apt update
 sudo apt install -y ros-jazzy-desktop
 
-# 6. Instalar herramientas de compilación de ROS (Colcon y rosdep)
-sudo apt install -y python3-colcon-common-extensions python3-rosdep gazebo
+# 6. Instalar herramientas de compilación de ROS y el simulador moderno (Gazebo Harmonic)
+sudo apt install -y python3-colcon-common-extensions python3-rosdep ros-jazzy-ros-gz
 sudo rosdep init || true
 rosdep update
 

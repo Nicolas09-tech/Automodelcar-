@@ -1,0 +1,40 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <model name="mini_stop_sign">
+    <static>true</static>
+    <link name="link">
+      <!-- Retiramos el poste negro para limpiar la visibilidad (Tarea de usuario) -->
+      <!-- Bajamos el letrero octagonal a nivel de piso (Origen del modelo) -->
+      <visual name="sign">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/stop_sign.dae</uri>
+            <scale>0.12 0.12 0.12</scale>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.4 0.4 0.4 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>materials/textures/StopSign_Diffuse.png</albedo_map>
+              <roughness>0.6</roughness>
+              <metalness>0.0</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      
+      <collision name="col">
+        <pose>0 0 0.05 0 0 0</pose>
+        <geometry>
+          <mesh>
+            <uri>meshes/stop_sign.dae</uri>
+            <scale>0.12 0.12 0.12</scale>
+          </mesh>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>
