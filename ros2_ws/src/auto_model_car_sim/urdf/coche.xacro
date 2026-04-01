@@ -95,7 +95,7 @@
     <parent link="base_link"/>
     <child link="camera_link"/>
     <!-- Elevamos la cámara a 0.15 metros (Escala Real de Juguete RC 1:10) -->
-    <origin xyz="0.18 0 0.15" rpy="0 0 0"/>
+    <origin xyz="0.10 0 0.20" rpy="0 0 0"/>
   </joint>
 
   <!-- =============================== -->

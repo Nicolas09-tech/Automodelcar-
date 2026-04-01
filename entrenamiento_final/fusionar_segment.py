@@ -10,6 +10,8 @@ import shutil
 datasets = [
     {"nombre": "FINAL2", "ruta": "final2-4", "clases": ["lane", "road"]},
     {"nombre": "LANEOA", "ruta": "lane-6", "clases": ["lane"]},
+    {"nombre": "CURVAS1", "ruta": "curvas_1", "clases": ["lane", "road"]},
+    {"nombre": "CURVAS2", "ruta": "curvas_2", "clases": ["lane", "road"]},
 ]
 
 # Definir clases finales que queremos usar en el dataset combinado

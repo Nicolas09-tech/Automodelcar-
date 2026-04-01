@@ -28,23 +28,26 @@ def train_model(task):
         data=data_path,
         project=project_name,
         name='train_optimizado',
-        
+        device=0, #TARJETA GRAFICA
         # 1. Tiempos de Entrenamiento
         epochs=100,      # Aumentado de 25 a 150 para que alcance a aprender bien
         patience=25,     # Early Stopping: Si no mejora en 25 épocas, el modelo se detiene solo
         
         # 2. Manejo de Memoria / Ruido de Gradiente
-        batch=6,        # Si explota tu VRAM, bájalo a 8 y pon accumulate=2
+        batch=8,        # Si explota tu VRAM, bájalo a 8 y pon accumulate=2
         
         # 3. Optimizador y Prevención de Overfitting (Memorización)
         optimizer='AdamW',   # AdamW aplica penalización a pesos muy grandes (Weight Decay)
         weight_decay=0.0005, # Regulador
         
-        # 4. Data Augmentation Fuertes (Enseña a generalizar)
+        # 4. Data Augmentation Fuertes (Enseña a generalizar en CURVAS)
         mosaic=1.0,      # Mezcla 4 imágenes en 1
-        mixup=0.1,       # Añade un 10\% de transparencia combinada de otras imágenes
-        scale=0.5,       # Cambios de tamaño al azar
-        erasing=0.4,     # Borrado aleatorio de cuadros (fuerza al modelo a ver el contexto)
+        mixup=0.15,      # Añade transparencia combinada (un poco más alto)
+        scale=0.6,       # Cambios de tamaño al azar
+        perspective=0.0005, # Simula diferentes ángulos de cámara (Clave para curvas)
+        shear=2.5,       # Inclina la imagen (Enseña a ver líneas diagonales/curvas)
+        degrees=20.0,    # Rotación aleatoria (Fundamental para que no se pierda al girar)
+        erasing=0.4,     # Borrado aleatorio de cuadros
         
         # 5. Otros Parámetros Recomendados
         workers=8,       # Procesos en paralelo leyendo imágenes
