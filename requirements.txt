@@ -1,4 +1,4 @@
-# 🏎️ Piloto Autónomo VisionPilot 1:10 - REQUISITOS (Python vEnv)
+# 🏎️ Piloto Autónomo VisionPilot 1:10 (Python 3.12.3) - REQUISITOS (Python vEnv)
 # Instalación sugerida: pip install -r requirements.txt
 
 # --- 🧠 INTELIGENCIA ARTIFICIAL (YOLOv8 & Deep Learning) ---
