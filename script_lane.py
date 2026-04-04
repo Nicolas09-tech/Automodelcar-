@@ -53,6 +53,7 @@ class LaneMasterNode(Node):
         # ⚙️ PARÁMETROS DE NAVEGACIÓN (V5: Alta Precisión HP)
         self.v_max = 0.50   
         self.v_curva = 0.15 
+        self.v_min = 0.05
         self.kp = 0.010     # Menor Kp porque el Polinomio es más estable
         self.ki = 0.001     
         self.kd = 0.018     
@@ -64,8 +65,9 @@ class LaneMasterNode(Node):
         self.lane_width_ref = 350
         self.mask_buffer = deque(maxlen=3) 
         self.procesando = False
+        self.last_time = time.time()
 
-    def get_lane_steering(self, results_seg, w, h, frame_raw):
+    def get_lane_steering(self, results_seg, w, h, frame_raw, dt):
         # 1. VISIÓN HÍBRIDA (IA + CV)
         mask_ia = np.zeros((h, w), dtype=np.uint8)
         if results_seg[0].masks:
@@ -116,18 +118,24 @@ class LaneMasterNode(Node):
             cv2.polylines(warped_vis, pts, isClosed=False, color=(0, 255, 255), thickness=3)
 
             # 5. CONTROL HP
-            target_x = np.polyval(poly, h * 0.45)
+            curvatura = abs(poly[0]) * 1000.0
+            curve_factor = float(np.clip(curvatura / 0.12, 0.0, 1.0))
+            lookahead_ratio = 0.45 + (0.25 * curve_factor)
+            target_x = float(np.polyval(poly, h * lookahead_ratio))
             error = (w / 2.0) - target_x
-            curvatura = abs(poly[0]) * 1000 
-            
-            self.integral += error
-            self.integral = max(-50, min(50, self.integral)) 
-            derivative = error - self.last_error
+
+            dt_safe = max(1e-3, float(dt))
+            self.integral += error * dt_safe
+            self.integral = max(-50.0, min(50.0, self.integral))
+            derivative = (error - self.last_error) / dt_safe
             steering = (self.kp * error) + (self.ki * self.integral) + (self.kd * derivative)
-            
-            if curvatura > 0.05: steering *= 1.3
+
+            steering *= (1.0 + (0.8 * curve_factor))
             self.last_error = error
-            v_reducida = self.v_max * (1.0 - min(0.6, curvatura * 2.0))
+            v_base = self.v_max * (1.0 - (0.80 * curve_factor))
+            steer_factor = float(np.clip(abs(steering) / 3.2, 0.0, 1.0))
+            v_reducida = v_base * (1.0 - (0.55 * steer_factor))
+            v_reducida = float(np.clip(v_reducida, self.v_min, self.v_max))
             
             cv2.putText(warped_vis, f"CURVATURA: {curvatura:.3f}", (10, 40), 1, 1.2, (0, 255, 255), 2)
             cv2.imshow("LaneMaster PRO HP: High Precision Vision", warped_vis)
@@ -143,19 +151,22 @@ class LaneMasterNode(Node):
         self.procesando = True
         
         try:
+            now = time.time()
+            dt = now - self.last_time
+            self.last_time = now
             cv_img = self.bridge.imgmsg_to_cv2(msg, "bgr8")
             h, w = cv_img.shape[:2]
             results = self.model_seg(cv_img, conf=0.15, verbose=False)
-            steering, found, v_sugerida = self.get_lane_steering(results, w, h, cv_img)
+            steering, found, v_sugerida = self.get_lane_steering(results, w, h, cv_img, dt)
             
             cmd = Twist()
             if found:
                 self.last_steering = (steering * 0.8) + (self.last_steering * 0.2)
                 self.last_steering = max(-3.2, min(3.2, self.last_steering))
-                cmd.linear.x = max(self.v_curva, v_sugerida)
+                cmd.linear.x = float(np.clip(v_sugerida, self.v_min, self.v_max))
                 cmd.angular.z = float(self.last_steering)
             else:
-                cmd.linear.x = 0.05 
+                cmd.linear.x = self.v_min
                 if self.lane_side_memory != 0:
                     cmd.angular.z = -2.0 * self.lane_side_memory
                 else:
