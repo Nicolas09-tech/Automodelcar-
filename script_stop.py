@@ -17,6 +17,7 @@ class StopAbsolutoNode(Node):
         path_det = '/home/nicolas_rosas/proyecto_hailo/MODELO IA/runs/detect/AutoModelCar_TMR/cerebro_obstaculos/weights/best.pt'
 
         self.get_logger().info("🔍 Cargando cerebro SOLO para Detección de Stop...")
+        self.model_det = None
         
         if not os.path.exists(path_det):
             self.get_logger().error(f"❌ No existe el modelo en: {path_det}")
@@ -44,6 +45,9 @@ class StopAbsolutoNode(Node):
             h, w, _ = cv_image.shape
         except Exception as e:
             self.get_logger().error(f"Error imagen: {e}")
+            return
+
+        if self.model_det is None:
             return
         
         ahora = time.time()
@@ -98,11 +102,6 @@ class StopAbsolutoNode(Node):
                     return
 
         # 3. CONTROL DE MOVIMIENTO (Avanzar derecho como tren)
-        comando_avanzar = Twist()
-        comando_avanzar.linear.x = 0.2  # Velocidad constante
-        comando_avanzar.angular.z = 0.0 # Cero giros
-        self.pub_vel.publish(comando_avanzar)
-            
         self.mostrar_video(frame_vis)
 
     def mostrar_video(self, frame):
