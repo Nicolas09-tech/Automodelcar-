@@ -65,6 +65,7 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+*.bak
 
 # Flask stuff:
 instance/
@@ -136,6 +137,28 @@ venv.bak/
 # Spyder project settings
 .spyderproject
 .spyproject
+
+# Ignorar datasets, carpetas de entrenamiento pesados y basuras
+entrenamiento_final/dataset_maestro_seg/
+entrenamiento_final/dataset_maestro_DETECCION/
+entrenamiento_final/cars-3/
+entrenamiento_final/final2-4/
+entrenamiento_final/lane-6/
+entrenamiento_final/Stop-Sign-2/
+entrenamiento_final/descargar_stop.zip
+entrenamiento_final/curvas_1
+entrenamiento_final/curvas_2
+entrenamiento
+entrenamiento_final/runs/segment/runs/segment/train_optimizado1
+entrenamiento_final/runs/segment/runs/segment/train_optimizado2
+entrenamiento_final/runs/segment/runs/segment/train_optimizado3
+entrenamiento_final/runs/segment/runs/segment/train_optimizado4
+entrenamiento_final/runs/segment/runs/segment/train_optimizado5
+entrenamiento_final/runs/segment/runs/segment/train_optimizado6
+entrenamiento_final/runs/segment/train 
+VisionPilot
+script_lane_supremo.py
+generar_pista_perfecta.py
 
 # Rope project settings
 .ropeproject
