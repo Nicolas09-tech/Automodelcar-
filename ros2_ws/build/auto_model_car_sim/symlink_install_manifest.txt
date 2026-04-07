@@ -1,5 +1,7 @@
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/launch/simular.launch.py
+/home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/launch/simular.launch.py.bak
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/urdf/coche.xacro
+/home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/urdf/coche.xacro.bak
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/urdf/meshes/suv.mtl
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/urdf/meshes/suv.obj
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/models/mini_stop_sign/materials/scripts/stopsign.material
@@ -17,8 +19,11 @@
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/models/mini_stop_sign/thumbnails/5.png
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/models/mini_traffic_light/model.config
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/models/mini_traffic_light/model.sdf
+/home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/models/pista_priemera.tx 
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/pista.sdf
+/home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/pista_nueva.sdf
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/pista_textura.png
+/home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/worlds/pista_textura_nueva.png
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/ament_index/resource_index/package_run_dependencies/auto_model_car_sim
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/ament_index/resource_index/parent_prefix_path/auto_model_car_sim
 /home/nicolas_rosas/proyecto_hailo/ros2_ws/install/auto_model_car_sim/share/auto_model_car_sim/environment/ament_prefix_path.sh

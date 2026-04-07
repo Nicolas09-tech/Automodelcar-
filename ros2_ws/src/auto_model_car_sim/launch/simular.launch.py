@@ -44,7 +44,7 @@ def generate_launch_description():
             '-name', 'automodelcar',
             '-allow_renaming', 'true',
             '-x', '4.0',
-            '-y', '2.8',
+            '-y', '6.5',
             '-z', '0.2'
         ],
         output='screen'
