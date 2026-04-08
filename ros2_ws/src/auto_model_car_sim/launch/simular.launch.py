@@ -10,6 +10,7 @@ def generate_launch_description():
     pkg_share = get_package_share_directory(pkg_name)
 
     # 1. RUTAS DE LOS ARCHIVOS
+    
     world_path = os.path.join(pkg_share, 'worlds', 'pista.sdf')
     urdf_path = os.path.join(pkg_share, 'urdf', 'coche.xacro')
 
@@ -57,7 +58,7 @@ def generate_launch_description():
         package='ros_gz_bridge',
         executable='parameter_bridge',
         arguments=[
-            '/cmd_vel@geometry_msgs/msg/Twist[gz.msgs.Twist',
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
             '/camera/image_raw@sensor_msgs/msg/Image[gz.msgs.Image'
         ],
         output='screen'

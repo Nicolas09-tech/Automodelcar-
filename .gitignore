@@ -158,46 +158,29 @@ entrenamiento_final/runs/segment/runs/segment/train_optimizado6
 entrenamiento_final/runs/segment/train 
 VisionPilot
 script_lane_supremo.py
+script_lane_carlos.py
 generar_pista_perfecta.py
 
-# Rope project settings
-.ropeproject
 
-# mkdocs documentation
-/site
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
 
-# Pyre type checker
-.pyre/
+# Ignorar entorno y Datasets pesados en MODELO IA
+MODELO IA/.venv/
+MODELO IA/3_merged_objects/
+MODELO IA/cars.v3i.yolov8/
+MODELO IA/final2.v4i.yolov8/
+MODELO IA/lane.v6i.yolov8/
 
-# pytype static type analyzer
-.pytype/
+# ==========================================
+# CONFIGURACIÓN DE PESOS YOLO (WEIGHTS)
+# ==========================================
+# 1. Ignoramos TODOS los archivos .pt sueltos y en cualquier nivel
+*.pt
 
-# Cython debug symbols
-cython_debug/
-
-# PyCharm
-#  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
-#  be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
-#  and can be added to the global gitignore or merged into this file.  For a more nuclear
-#  option (not recommended) you can uncomment the following to ignore the entire idea folder.
-#.idea/
-
-### Python Patch ###
-# Poetry local configuration file - https://python-poetry.org/docs/configuration/#local-configuration
-poetry.toml
-
-# ruff
-.ruff_cache/
-
-# LSP config files
-pyrightconfig.json
-
-# End of https://www.toptal.com/developers/gitignore/api/python
-
-# Custom rules (everything added below won't be overriden by 'Generate .gitignore File' if you use 'Update' option)
-
+# 2. Exigimos expresamente a Git que SÍ incluya los pesos importantes
+!**/weights/epoch50.pt
+!**/weights/epoch80.pt
+!**/weights/epoch90.pt
+!**/weights/epoch100.pt
+!**/weights/best.pt
+!**/weights/last.pt

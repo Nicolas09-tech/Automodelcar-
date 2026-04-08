@@ -14,12 +14,12 @@ from collections import deque
 
 class PerspectiveTransformer:
     def __init__(self, w=640, h=480):
-        # BEV Dinámico (Ojo de Cuervo): Traga el horizonte para ver más allá de intersecciones gigantes
+        # BEV Dinámico: Ampliado para una visión periférica total
         self.src = np.float32([
             [-w * 0.40, h],            
             [w * 1.40, h],             
-            [w * 0.85, h * 0.34],     
-            [w * 0.15, h * 0.34]      
+            [w * 0.85, h * 0.50],     
+            [w * 0.15, h * 0.50]      
         ])
         self.dst = np.float32([
             [w * 0.1, h],
@@ -53,11 +53,9 @@ class LaneMasterNode(Node):
         # ⚙️ PARÁMETROS DE NAVEGACIÓN (V5: Alta Precisión HP)
         self.v_max = 0.50   
         self.v_curva = 0.15 
-        self.v_min = 0.05
-        # Aumento de Kp para erradicar el SUBVIRAJE (Understeer) en las super-curvas
-        self.kp = 0.016     
+        self.kp = 0.010     # Menor Kp porque el Polinomio es más estable
         self.ki = 0.001     
-        self.kd = 0.024     
+        self.kd = 0.018     
         
         self.last_error = 0.0
         self.integral = 0.0
@@ -66,9 +64,8 @@ class LaneMasterNode(Node):
         self.lane_width_ref = 350
         self.mask_buffer = deque(maxlen=3) 
         self.procesando = False
-        self.last_time = time.time()
 
-    def get_lane_steering(self, results_seg, w, h, frame_raw, dt):
+    def get_lane_steering(self, results_seg, w, h, frame_raw):
         # 1. VISIÓN HÍBRIDA (IA + CV)
         mask_ia = np.zeros((h, w), dtype=np.uint8)
         if results_seg[0].masks:
@@ -80,8 +77,7 @@ class LaneMasterNode(Node):
 
         gray = cv2.cvtColor(frame_raw, cv2.COLOR_BGR2GRAY)
         mask_cv = cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, -25)
-        # Quitar la venda de los ojos: permitimos que CV vea profundo hasta el horizonte (0.34 en sintonía con BEV)
-        mask_cv[0:int(h * 0.32), :] = 0 
+        mask_cv[0:int(h * 0.50), :] = 0 
         
         mask_fusion = cv2.bitwise_or(mask_ia, mask_cv)
         self.mask_buffer.append(mask_fusion)
@@ -93,15 +89,13 @@ class LaneMasterNode(Node):
         
         # 3. ESCÁNER INTELIGENTE DE CARRILES (Clustering) SUPREMO
         center_x, center_y = [], []
-        # Incrementar drásticamente el fondo para espiar las líneas al otro lado del abismo de una intersección
-        alturas = np.linspace(h*0.95, h*0.15, 20).astype(int)
+        alturas = np.linspace(h*0.9, h*0.25, 12).astype(int)
         
         # Memoria Inquebrantable Global
         if getattr(self, 'lane_anchor_x', None) is None:
             self.lane_anchor_x = w / 2.0
             
         tracking_x = self.lane_anchor_x
-        tracking_dx = 0.0 # Momentum Direccional Físico
         first_row_found = False
         
         for y in alturas:
@@ -123,27 +117,16 @@ class LaneMasterNode(Node):
             if len(current_cluster) > 300: continue
 
             valid_lane_centers = []
-            # EXIGENCIA SUPREMA: SIEMPRE DENTRO DE 2 LÍNEAS. Se rechazan predicciones ciegas.
             if len(clusters) > 1:
                 for i in range(len(clusters) - 1):
                     lane_width = clusters[i+1] - clusters[i]
                     if 150 < lane_width < 900:
-                        c_center = (clusters[i] + clusters[i+1]) / 2.0
-                        valid_lane_centers.append(c_center)
-                        # Vital: Seguir aprendiendo el ancho para que la visión de 1 ojo no sea estrábica
+                        valid_lane_centers.append((clusters[i] + clusters[i+1]) / 2.0)
                         self.lane_width_ref = (self.lane_width_ref * 0.95) + (lane_width * 0.05)
-                        
-            # OJO BIFOCAL: Dibujar visualmente tódos los carriles alternativos descubiertos en Morado
-            for vc in valid_lane_centers:
-                cv2.circle(warped_vis, (int(vc), y), 4, (128, 0, 128), -1)
-            
-            # Momentum predictivo: Asume que la curva sigue la misma gravedad que traía
-            predicted_x = tracking_x + tracking_dx
                         
             best_mid = None
             if valid_lane_centers:
-                # Anclaje de Raíz: Nos aferramos a nuestra posición predictiva. Sin importar si es zurda o diestra, interno o externo.
-                best_mid = min(valid_lane_centers, key=lambda c: abs(c - predicted_x))
+                best_mid = min(valid_lane_centers, key=lambda c: abs(c - tracking_x))
             else:
                 # OJO GEOMÉTRICO: Si no ve el carril completo (ej. en curvas cerradas), 
                 # usaremos las líneas sueltas cruzándolas con 2 hipótesis: o es el borde izquierdo, o es el derecho.
@@ -154,15 +137,15 @@ class LaneMasterNode(Node):
                     opt_izq = line_x + (self.lane_width_ref / 2.0) # Supone que line_x es el borde izquierdo
                     opt_der = line_x - (self.lane_width_ref / 2.0) # Supone que line_x es el borde derecho
                     
-                    if abs(opt_izq - predicted_x) < menor_diferencia:
-                        menor_diferencia = abs(opt_izq - predicted_x)
+                    if abs(opt_izq - tracking_x) < menor_diferencia:
+                        menor_diferencia = abs(opt_izq - tracking_x)
                         mejor_candidato = opt_izq
                         
-                    if abs(opt_der - predicted_x) < menor_diferencia:
-                        menor_diferencia = abs(opt_der - predicted_x)
+                    if abs(opt_der - tracking_x) < menor_diferencia:
+                        menor_diferencia = abs(opt_der - tracking_x)
                         mejor_candidato = opt_der
                 
-                # Sólo lo aceptamos si está "atado" a nuestro carril (usando momentum) y no es un fantasma en otro lado
+                # Sólo lo aceptamos si está "atado" a nuestro carril y no es un fantasma en otro lado
                 if mejor_candidato is not None and menor_diferencia < 150:
                     best_mid = mejor_candidato
 
@@ -170,12 +153,7 @@ class LaneMasterNode(Node):
                 if abs(best_mid - tracking_x) < 220:
                     center_x.append(best_mid)
                     center_y.append(y)
-                    
-                    if first_row_found:
-                        # Aprender lentamente el grado de la curva (inercia 50/50 para que no salte locamente)
-                        tracking_dx = (tracking_dx * 0.5) + ((best_mid - tracking_x) * 0.5)
-                        
-                    tracking_x = best_mid # El siguiente pixel superior sigue al carril actual
+                    tracking_x = best_mid # El siguiente pixel superior sigue al carril
                     
                     if not first_row_found:
                         self.lane_anchor_x = best_mid
@@ -187,60 +165,42 @@ class LaneMasterNode(Node):
 
         # 4. CEREBRO FÍSICO (Fluidez Humana)
         if len(center_x) > 3:
-            # Trazo polinomial orgánico crudo
-            poly_raw = np.polyfit(center_y, center_x, 2)
-            
-            # FILTRO MATEMÁTICO: Filtramos la ecuación entera (coeficientes), NO los puntos sueltos.
-            # Esto elimina el 100% del ruido visual de temblorina, manteniendo la curvatura exacta sin retraso.
-            if not hasattr(self, 'poly_suave'):
-                self.poly_suave = poly_raw
-            else:
-                self.poly_suave = (self.poly_suave * 0.60) + (poly_raw * 0.40)
-                
+            # Trazo polinomial orgánico
+            poly = np.polyfit(center_y, center_x, 2)
             y_eval = np.linspace(0, h, 20).astype(int)
-            x_eval = np.polyval(self.poly_suave, y_eval).astype(int)
-            
+            x_eval = np.polyval(poly, y_eval).astype(int)
             pts = np.array([np.transpose(np.vstack([x_eval, y_eval]))], np.int32)
             cv2.polylines(warped_vis, pts, isClosed=False, color=(0, 255, 255), thickness=3)
 
-            # 5. CONTROL DIRECCIONAL LIMPIO (Basado en la curva hiper-estable)
-            curvatura = abs(self.poly_suave[0]) * 1000.0
+            # 5. CONTROL DIRECCIONAL LIMPIO
+            curvatura = abs(poly[0]) * 1000.0
             
-            # Anticipación Agresiva a lo lejos
-            lookahead_y = int(h * 0.20)
-            target_x = np.polyval(self.poly_suave, lookahead_y)
+            # Anticipación suave (Mirada a lo lejos)
+            lookahead_y = int(h * 0.40)
+            target_x = np.polyval(poly, lookahead_y)
             lookahead_error = (w / 2.0) - target_x
             
-            # Anclaje de llantas (Centro Base) = jamás salirse del carril
-            base_target_x = np.polyval(self.poly_suave, int(h * 0.80))
+            # Anclaje de llantas (Centro Base) = jamás salirse de la carretera
+            base_target_x = np.polyval(poly, int(h * 0.85))
             base_error = (w / 2.0) - base_target_x
             
-            # MURO VIRTUAL INVISIBLE (Blindaje contra pisar líneas blancas)
-            # Si el auto intenta "cortar la curva" demasiado y su nariz (base) se aleja del centro, 
-            # descartamos el "manejo deportivo" (lookahead) y forzamos un volanteo 100% centrado.
-            if abs(base_error) > 40:
-                error = base_error
-            else:
-                # Si está seguro en el centro, permitimos planear el derrape hacia la curva
-                error = (lookahead_error * 0.60) + (base_error * 0.40)
+            # 70% importa la curva que viene, 30% importa mantener las llantas en el centro exacto hoy
+            error = (lookahead_error * 0.70) + (base_error * 0.30)
             
             self.integral += float(error)
             self.integral = float(np.clip(self.integral, -50.0, 50.0))
             derivative = float(error - self.last_error)
             
+            # Volante limpio proporcional a la gravedad de los errores
             steering = (self.kp * error) + (self.ki * self.integral) + (self.kd * derivative)
             self.last_error = error
             
-            # ACELERADOR BLINDADO (Filtro para Máxima Velocidad en Rectas)
-            if not hasattr(self, 'curva_suave'): self.curva_suave = 0.0
-            
-            # Compuerta de ruido: Si es casi recto, no frenes en absoluto
-            curva_real = curvatura if curvatura > 1.2 else 0.0
-            self.curva_suave = (self.curva_suave * 0.85) + (curva_real * 0.15)
-            
-            factor_freno = np.clip(self.curva_suave * 0.8, 0.0, 0.6)
+            # ACELERADOR HUMANO NATURAL
+            # Recta (curvatura=0) = Rápido. Curva pronunciada = Lento. Aceleración lineal orgánica constante.
+            factor_freno = np.clip(curvatura * 0.8, 0.0, 0.6)
             v_reducida = self.v_max * (1.0 - factor_freno)
             
+            # Freno de tope de seguridad si una curva agresiva bota al auto al exterior
             if abs(base_error) > 80:
                 v_reducida = self.v_curva
             
@@ -262,28 +222,27 @@ class LaneMasterNode(Node):
         self.procesando = True
         
         try:
-            now = time.time()
-            dt = now - self.last_time
-            self.last_time = now
             cv_img = self.bridge.imgmsg_to_cv2(msg, "bgr8")
             h, w = cv_img.shape[:2]
             results = self.model_seg(cv_img, conf=0.15, verbose=False)
-            steering, found, v_sugerida = self.get_lane_steering(results, w, h, cv_img, dt)
+            steering, found, v_sugerida = self.get_lane_steering(results, w, h, cv_img)
             
             cmd = Twist()
             if found:
                 self.last_steering = (steering * 0.8) + (self.last_steering * 0.2)
                 self.last_steering = max(-3.2, min(3.2, self.last_steering))
-                cmd.linear.x = float(np.clip(v_sugerida, self.v_min, self.v_max))
+                cmd.linear.x = max(self.v_curva, v_sugerida)
                 cmd.angular.z = float(self.last_steering)
             else:
-                # MODO BÚSQUEDA: Detención total y rotación sobre eje para re-localizar pista
-                cmd.linear.x = 0.0
-                if abs(self.last_steering) > 0.1:
-                    # Gira en su eje hacia donde sabía que estaba la curva
-                    cmd.angular.z = 1.2 if self.last_steering > 0 else -1.2
+                # Si pierde la pista, reducir avance y girar fuertemente
+                # hacia la dirección donde LA ESTABA curveando.
+                cmd.linear.x = 0.05 
+                if self.last_steering > 0.05:
+                    cmd.angular.z = 2.0   # Se perdió girando a la izquierda -> Girar duro a la izq.
+                elif self.last_steering < -0.05:
+                    cmd.angular.z = -2.0  # Se perdió girando a la derecha -> Girar duro a la der.
                 else:
-                    cmd.angular.z = 0.0
+                    cmd.angular.z = 0.0   # Iba recto, mantener volante derecho
                 
             self.pub_vel.publish(cmd)
             

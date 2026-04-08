@@ -71,5 +71,47 @@
       <pose>8.30 6.15 0 0 0 -1.5708</pose>
     </include>
 
+    <include>
+      <name>stop_bot_litle_right</name>
+      <uri>file:///home/nicolas_rosas/proyecto_hailo/ros2_ws/src/auto_model_car_sim/worlds/models/mini_stop_sign</uri>
+      <pose>6.30 6.15 0 0 0 -1.5708</pose>
+    </include>
+
+    <!-- CARROS OBSTÁCULOS REALISTAS V3 (Limpio y Distribuido) -->
+    
+    <!-- Carro 1: Recta Inferior (Gris Oscuro)
+    <model name="car_obstacle_1">
+      <static>true</static>
+      <pose>8.0 6.5 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="chassis">
+          <geometry><box><size>0.4 0.2 0.08</size></box></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+        <visual name="wheel_fl"><pose>0.15 0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <visual name="wheel_fr"><pose>0.15 -0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <visual name="wheel_rl"><pose>-0.15 0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <visual name="wheel_rr"><pose>-0.15 -0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <collision name="collision"><geometry><box><size>0.4 0.2 0.1</size></box></geometry></collision>
+      </link>
+    </model>-->
+
+    <!-- Carro 2: Recta Lateral Derecha (Gris Oscuro) 
+    <model name="car_obstacle_2">
+      <static>true</static>
+      <pose>9.3 1.50 0.05 0 0 0</pose>
+      <link name="link">
+        <visual name="chassis">
+          <geometry><box><size>0.4 0.2 0.08</size></box></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+        </visual>
+        <visual name="wheel_fl"><pose>0.15 0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <visual name="wheel_fr"><pose>0.15 -0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <visual name="wheel_rl"><pose>-0.15 0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <visual name="wheel_rr"><pose>-0.15 -0.11 -0.01 1.5708 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.04</length></cylinder></geometry><material><ambient>0 0 0 1</ambient></material></visual>
+        <collision name="collision"><geometry><box><size>0.4 0.2 0.1</size></box></geometry></collision>
+      </link>
+    </model> -->
+
   </world>
 </sdf>
