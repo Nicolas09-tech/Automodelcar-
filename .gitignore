@@ -180,7 +180,7 @@ MODELO IA/lane.v6i.yolov8/
 # 2. Exigimos expresamente a Git que SÍ incluya los pesos importantes
 !**/weights/epoch50.pt
 !**/weights/epoch80.pt
-!**/weights/epoch90.pt
+!**/weights/epoch90.pt*
 !**/weights/epoch100.pt
 !**/weights/best.pt
 !**/weights/last.pt
